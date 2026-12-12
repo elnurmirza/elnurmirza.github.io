@@ -196,3 +196,8 @@ nav a,.foot a{transition:background .2s,color .2s}
 
 .yt{text-decoration:none}
 .yt:focus-visible{outline-offset:-4px}
+
+/* Featured project: the media box fills the whole cell, so no empty strip under the thumbnail */
+.project.featured .media{aspect-ratio:auto;min-height:260px;position:relative;align-self:stretch}
+.project.featured .yt{position:absolute;inset:0;width:auto;height:auto}
+@media(max-width:760px){.project.featured .media{aspect-ratio:16/9;min-height:0}}
