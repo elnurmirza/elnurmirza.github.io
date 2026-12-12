@@ -210,19 +210,6 @@
   next(); render();
 })();
 
-// Local-file hint for the embedded video
-(function () {
-  var n = document.getElementById("local-note");
-  var local = location.protocol === "file:";
-  if (n && local) n.hidden = false;
-  // Give YouTube the page origin (needed to avoid player error 153 on a real web address)
-  document.querySelectorAll(".yt-embed").forEach(function (f) {
-    var u = f.dataset.src;
-    if (!local) u += "&enablejsapi=1&origin=" + encodeURIComponent(location.origin) + "&widget_referrer=" + encodeURIComponent(location.href);
-    f.src = u;
-  });
-})();
-
 // Quest system: XP, levels and achievements saved in the browser.
 (function () {
   var KEY = "portfolio-quests", PER = 40;

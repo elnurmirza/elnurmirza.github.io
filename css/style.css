@@ -193,3 +193,6 @@ nav a,.foot a{transition:background .2s,color .2s}
 .note{color:var(--muted);font-size:.9rem}
 .media iframe{background:#000}
 @media(prefers-reduced-motion:reduce){.toast,.spark{animation:none}.hero img.spin{animation:none}}
+
+.yt{text-decoration:none}
+.yt:focus-visible{outline-offset:-4px}

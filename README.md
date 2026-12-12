@@ -16,5 +16,3 @@ Open `index.html` in a browser, or use the VS Code Live Server extension.
 ## Deploy
 Push to a repository named `YOUR_GITHUB_USERNAME.github.io`, then enable Pages in Settings > Pages.
 
-## Viewing the site locally
-Do not double-click `index.html` if you want the YouTube video to play: browsers send no page address from `file://` and YouTube answers with error 153. Use the VS Code **Live Server** extension, or run `python3 -m http.server 8000` in this folder and open `http://localhost:8000`. On GitHub Pages the video works normally.
