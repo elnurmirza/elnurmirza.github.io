@@ -22,12 +22,12 @@ Everything below runs in the browser, with no server and no libraries.
 - **Quests and XP.** The badge in the header shows your level. Click it to see the quest list: visit every page, scroll to the bottom, switch the theme, finish the mini-games, and find one hidden secret. Progress is saved in your browser (`localStorage`).
 - **Project 1, Logic Gates:** flip switches A and B and light up the AND, OR and NOT gates to clear four levels.
 - **Project 2, Hour of AI:** queue arrow commands to guide a robot through three mazes. It is a tiny "Hour of Code" lesson: an algorithm is a list of steps.
-- **Resume Game:** a football game where my resume unlocks line by line. Beat each defender (Jump or Tackle), pass to teammates, and every move reveals the next milestone (schools, olympiads, camps) in the blurred resume list below the pitch. At the end, aim and shoot past the goalkeeper to score and trigger the "Siuu" celebration. Controls: `Space` jump, `T` tackle, `P` pass, `F` shoot, or the on-screen buttons. Sound effects are synthesized in the browser (Web Audio) and can be muted. A "Skip the game" link reveals the whole resume at once.
+- **Resume Game:** a football game where my resume unlocks line by line. Tackle every defender, pass to teammates, and every move reveals the next milestone (schools, olympiads, camps) in the blurred resume list below the pitch. At the end, aim and shoot past the goalkeeper to score and trigger the "Siuu" celebration. Controls: `T` tackle, `P` pass, `F` shoot (or `Space` for tackle and shoot), or the on-screen buttons. Most sound effects are synthesized in the browser (Web Audio), the "Siuu" is a recorded clip, and everything can be muted. A "Skip the game" link reveals the whole resume at once.
 - **Project 3, Robotics:** tune the turn strength of a line-following robot. Too weak and it leaves the curves, too strong and it wobbles, just like on the real EV3.
 
 ## Other features
 
-- Light and dark theme with a sun/moon button (remembers your choice, follows your system by default)
+- Light and dark theme with a sun/moon button. The site always opens in light mode and remembers if you switch to dark
 - Graph-paper background with floating math, physics and code symbols that move as you scroll
 - Cursor effects (glow, trail, click ripple) and 3D tilt on the profile photo, desktop only
 - Responsive layout for phones, tablets and desktops
@@ -46,7 +46,8 @@ Everything below runs in the browser, with no server and no libraries.
 ├── js/
 │   └── main.js           Theme toggle, background, quests/XP, mini-games
 ├── assets/
-│   └── images/           Profile photo and placeholder
+│   ├── images/           Profile photo and placeholder
+│   └── audio/            The "Siuu" clip
 └── README.md
 ```
 

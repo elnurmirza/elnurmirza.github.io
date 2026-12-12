@@ -17,7 +17,7 @@
   var btn = document.getElementById("theme-toggle");
   function isDark() {
     var t = root.getAttribute("data-theme");
-    return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return t === "dark";
   }
   function label() { var d = isDark(); btn.dataset.mode = d ? "dark" : "light"; btn.setAttribute("aria-label", d ? "Switch to light theme" : "Switch to dark theme"); }
   if (btn) {
@@ -404,7 +404,6 @@
   }
   var sfx = {
     whistle: function () { tone("sine", 2600, 2500, 0.18, 0.18); tone("sine", 2600, 2500, 0.28, 0.18, 0.22); },
-    jump: function () { tone("sine", 260, 620, 0.16, 0.2); },
     kick: function () { tone("sine", 190, 55, 0.14, 0.5); noise(0.08, 0.35, 1800, 600); },
     tackle: function () { noise(0.3, 0.4, 3000, 400); tone("sine", 120, 50, 0.2, 0.3, 0.12); },
     pass: function () { tone("triangle", 520, 360, 0.08, 0.3); tone("triangle", 600, 420, 0.08, 0.25, 0.3); },
@@ -422,6 +421,16 @@
       o.connect(f); f.connect(g); g.connect(a.destination); o.start(n); l.start(n); o.stop(n + 1.7); l.stop(n + 1.7);
     }
   };
+
+  var siuuClip = null;
+  try { siuuClip = new Audio("assets/audio/siuu.mp3"); siuuClip.preload = "auto"; } catch (e) {}
+  function playSiuu() {
+    if (muted) return;
+    if (siuuClip) {
+      try { siuuClip.currentTime = 0; var p = siuuClip.play(); if (p && p.catch) p.catch(function () { sfx.siuu(); }); return; } catch (e) {}
+    }
+    sfx.siuu();
+  }
 
   // ---- game logic ----
   function lockList() {
@@ -468,8 +477,7 @@
   }
   function act(name) {
     if (st === "run") {
-      if (name === "jump") { if (py === 0 && tackleT <= 0) { vy = 640; sfx.jump(); } }
-      else if (name === "tackle") { if (tackleCool <= 0 && py === 0) { tackleT = 0.35; tackleCool = 0.7; sfx.tackle(); } }
+      if (name === "tackle") { if (tackleCool <= 0 && py === 0) { tackleT = 0.35; tackleCool = 0.7; sfx.tackle(); } }
       else if (name === "pass") { if (passCool <= 0 && !pass) doPass(); }
       else if (name === "shoot") { msg = "Save the shot for the goal!"; msgT = 1.2; }
     } else if (st === "aim" && name === "shoot") doShoot();
@@ -478,7 +486,7 @@
     st = "siuu"; celT = 0; startBtn.textContent = "Play again";
     if (window.Quest) Quest.award("siuu");
     live.textContent = "Goal! Siuuu! You know Elnur now.";
-    sfx.siuu();
+    playSiuu();
     if (reduce) return;
     for (var n = 0; n < 90; n++) parts.push({ x: px, y: 110, vx: (Math.random() - 0.5) * 420, vy: -120 - Math.random() * 330, c: ["#f97316", "#ffffff", "#facc15", "#22c55e", "#fb7185"][n % 5] });
   }
@@ -493,15 +501,13 @@
     events.forEach(function (e) { if (e.down && e.fall < 0.3) e.fall += dt; });
     if (st === "run") {
       worldX += 250 * dt;
-      if (py > 0 || vy > 0) { py += vy * dt; vy -= 1800 * dt; if (py <= 0) { py = 0; vy = 0; } }
       if (pass) { pass.t += dt; if (pass.t >= 0.7) { var pe = pass.ev; pass = null; unlock(pe, "Nice pass!"); } }
       events.forEach(function (e) {
         if (e.done) return;
         var dx = e.x - worldX;
         if (e.type === "D") {
           if (tackleT > 0 && dx > -10 && dx < 95) { e.down = true; unlock(e, "Tackle won!"); }
-          else if (Math.abs(dx) < 20 && py < 58) fail(e, "Lost the ball! Try again.");
-          else if (dx < -20) unlock(e, "Cleared!");
+          else if (Math.abs(dx) < 20) fail(e, "Lost the ball! Try again.");
         } else if (!e.passing && dx < -40) fail(e, "Missed the pass! Try again.");
       });
       if (nDone === events.length && worldX >= GOAL - 320) { st = "aim"; aimT = 0; }
@@ -629,7 +635,7 @@
       var dx = e.x - worldX;
       if (e.type === "D") {
         if (e.down) { ctx.save(); ctx.translate(sx + e.fall * 40, G); ctx.rotate(Math.min(1.4, e.fall * 5)); person(0, 0, mix(DEF, { mouth: "shout", brow: "up", swing: 0 })); ctx.restore(); }
-        else { person(sx, G, mix(DEF, { swing: 0, arms: false })); if (!e.done && st === "run" && dx > 50 && dx < 230) bubble(sx, G - 115, "!"); }
+        else { person(sx, G, mix(DEF, { swing: 0, arms: false })); if (!e.done && st === "run" && dx > 50 && dx < 230) bubble(sx, G - 115, "T"); }
       } else {
         person(sx, G, mix(MATE, { swing: 0, wave: !e.done }));
         if (!e.done && !e.passing && st === "run" && dx > 120 && dx < 360) bubble(sx, G - 115, "P");
@@ -687,9 +693,9 @@
     if (st === "ready") {
       ctx.fillStyle = "rgba(0,0,0,.62)"; ctx.fillRect(0, 0, W, H);
       text("RESUME GAME", W / 2, 80, 46, "#fff", "#f97316");
-      text("Beat each defender (Jump or Tackle), pass to teammates,", W / 2, 136, 16, "#fff");
+      text("Tackle every defender, pass to your teammates,", W / 2, 136, 16, "#fff");
       text("then score. Every move unlocks a milestone of my resume.", W / 2, 160, 16, "#fff");
-      text("Space jump  |  T tackle  |  P pass  |  F shoot", W / 2, 204, 16, "#facc15");
+      text("T tackle  |  P pass  |  F shoot", W / 2, 204, 16, "#facc15");
       text("Press Start or tap the pitch", W / 2, 238, 15, "#fff");
     }
   }
@@ -697,15 +703,15 @@
     var dt = Math.min(0.033, (ts - prev) / 1000 || 0); prev = ts;
     update(dt); draw(); requestAnimationFrame(frame);
   }
-  var KEYS = { Space: "jump", ArrowUp: "jump", KeyW: "jump", ArrowDown: "tackle", KeyT: "tackle", KeyP: "pass", KeyF: "shoot", Enter: "shoot" };
+  var KEYS = { ArrowDown: "tackle", KeyT: "tackle", KeyP: "pass", KeyF: "shoot", Enter: "shoot" };
   window.addEventListener("keydown", function (e) {
-    var a = KEYS[e.code];
-    if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target && e.target.tagName === "BUTTON" && (e.code === "Space" || e.code === "Enter")) return;
-    if (st === "ready") { if (document.activeElement === cv && (a === "jump" || a === "shoot")) { e.preventDefault(); begin(); } return; }
-    if (st === "run" || st === "aim") { e.preventDefault(); act(a); }
+    if (st === "ready") { if (document.activeElement === cv && (e.code === "Space" || e.code === "Enter")) { e.preventDefault(); begin(); } return; }
+    var a = e.code === "Space" ? (st === "aim" ? "shoot" : "tackle") : KEYS[e.code];
+    if (a && (st === "run" || st === "aim")) { e.preventDefault(); act(a); }
   });
-  cv.addEventListener("pointerdown", function () { if (st === "ready") begin(); else act(st === "aim" ? "shoot" : "jump"); });
+  cv.addEventListener("pointerdown", function () { if (st === "ready") begin(); else act(st === "aim" ? "shoot" : "tackle"); });
   document.querySelectorAll("[data-act]").forEach(function (b) { b.addEventListener("click", function () { if (st === "ready") begin(); else act(b.dataset.act); }); });
   startBtn.addEventListener("click", function () { begin(); cv.focus({ preventScroll: true }); });
   soundBtn.addEventListener("click", function () {
