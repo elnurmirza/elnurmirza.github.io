@@ -27,6 +27,7 @@
       root.setAttribute("data-theme", next);
       try { localStorage.setItem("theme", next); } catch (e) {}
       label();
+      if (window.Quest) Quest.award("theme");
     });
   }
 
@@ -163,22 +164,6 @@
   });
 })();
 
-// YouTube preview: show the thumbnail, load the player only after a click.
-(function () {
-  document.querySelectorAll(".yt").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      if (location.protocol === "file:") { window.open(btn.dataset.url || "https://www.youtube.com/watch?v=" + btn.dataset.id, "_blank", "noopener"); return; }
-      var f = document.createElement("iframe");
-      f.src = "https://www.youtube.com/embed/" + btn.dataset.id + "?autoplay=1&rel=0";
-      f.title = "Project video";
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      f.allowFullscreen = true;
-      f.referrerPolicy = "strict-origin-when-cross-origin";
-      btn.replaceWith(f);
-    });
-  });
-})();
-
 // Logic gate game: flip the switches to meet each goal.
 (function () {
   var root = document.getElementById("gate-game");
@@ -206,6 +191,7 @@
     });
     if (level < goals.length && !locked && goals[level].ok(o)) {
       locked = true; root.classList.add("won");
+      if (window.Quest) { Quest.award("gate1"); if (level === goals.length - 1) Quest.award("gates"); }
       goal.textContent = "Level " + (level + 1) + " cleared!";
       setTimeout(function () {
         level++; locked = false; root.classList.remove("won"); next();
@@ -222,4 +208,124 @@
     b.addEventListener("click", function () { st[b.dataset.in] ^= 1; render(); });
   });
   next(); render();
+})();
+
+// Local-file hint for the embedded video
+(function () {
+  var n = document.getElementById("local-note");
+  if (n && location.protocol === "file:") n.hidden = false;
+})();
+
+// Quest system: XP, levels and achievements saved in the browser.
+(function () {
+  var KEY = "portfolio-quests", PER = 40;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var quests = [
+    { id: "home", t: "Visit the Home page", xp: 10 },
+    { id: "about", t: "Visit the About page", xp: 10 },
+    { id: "projects", t: "Visit the Projects page", xp: 10 },
+    { id: "resume-game", t: "Visit the Resume Game page", xp: 10 },
+    { id: "bottom", t: "Scroll to the bottom of a page", xp: 15 },
+    { id: "theme", t: "Switch the theme", xp: 10 },
+    { id: "gate1", t: "Clear a level in the logic gate game", xp: 25 },
+    { id: "gates", t: "Clear all 4 gate levels", xp: 50 },
+    { id: "secret", t: "Find the hidden secret", xp: 30, hint: "Hint: the photo on the Home page is shy." }
+  ];
+  var titles = ["Newcomer", "Explorer", "Coder", "Hacker", "Legend"];
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  function xp() { return quests.reduce(function (n, q) { return n + (done[q.id] ? q.xp : 0); }, 0); }
+  function level(x) { return Math.min(titles.length, Math.floor(x / PER) + 1); }
+
+  // HUD button and panel
+  var tools = document.querySelector(".tools");
+  if (!tools) return;
+  var wrap = document.createElement("div");
+  wrap.className = "hudwrap";
+  wrap.innerHTML = '<button class="hud" id="hud" type="button" aria-expanded="false" aria-controls="quests"><span class="lv"></span><span class="xpbar"><i></i></span></button><div class="quests" id="quests" hidden><p class="q-head"></p><ul></ul></div>';
+  tools.insertBefore(wrap, tools.firstChild);
+  var hud = wrap.querySelector(".hud"), panel = wrap.querySelector(".quests");
+  hud.addEventListener("click", function () {
+    var open = panel.hidden;
+    panel.hidden = !open;
+    hud.setAttribute("aria-expanded", open);
+  });
+  document.addEventListener("click", function (e) { if (!wrap.contains(e.target)) { panel.hidden = true; hud.setAttribute("aria-expanded", "false"); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { panel.hidden = true; hud.setAttribute("aria-expanded", "false"); } });
+
+  var toasts = document.createElement("div");
+  toasts.className = "toasts";
+  toasts.setAttribute("role", "status");
+  document.body.appendChild(toasts);
+
+  function toast(text) {
+    var t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = text;
+    toasts.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3600);
+  }
+  function burst(x, y) {
+    if (reduce) return;
+    for (var i = 0; i < 16; i++) {
+      var p = document.createElement("i");
+      p.className = "spark";
+      var ang = (i / 16) * Math.PI * 2, dist = 50 + Math.random() * 60;
+      p.style.left = x + "px"; p.style.top = y + "px";
+      p.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+      p.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+      p.addEventListener("animationend", function (ev) { ev.target.remove(); });
+      document.body.appendChild(p);
+    }
+  }
+  function render() {
+    var x = xp(), lv = level(x), max = lv === titles.length;
+    var into = max ? PER : x % PER;
+    hud.querySelector(".lv").textContent = "Lv " + lv;
+    hud.querySelector("i").style.width = (into / PER * 100) + "%";
+    hud.setAttribute("aria-label", "Quests. Level " + lv + ", " + titles[lv - 1] + ", " + x + " XP");
+    panel.querySelector(".q-head").textContent = titles[lv - 1] + " \u00B7 " + x + " XP" + (max ? " \u00B7 MAX" : " \u00B7 next level at " + lv * PER);
+    panel.querySelector("ul").innerHTML = quests.map(function (q) {
+      var ok = done[q.id];
+      var label = (!ok && q.hint) ? "??? " + q.hint : q.t;
+      return '<li class="' + (ok ? "ok" : "") + '"><span class="tick">' + (ok ? "\u2713" : "") + '</span><span>' + label + '</span><b>+' + q.xp + '</b></li>';
+    }).join("");
+  }
+  function award(id) {
+    var q = quests.filter(function (k) { return k.id === id; })[0];
+    if (!q || done[id]) return;
+    var before = level(xp());
+    done[id] = true; save();
+    toast("Quest complete: " + q.t.replace(/^Visit/, "Visited") + " (+" + q.xp + " XP)");
+    var r = hud.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2);
+    var after = level(xp());
+    if (after > before) setTimeout(function () { toast("Level up! You are now " + titles[after - 1]); }, 700);
+    render();
+  }
+  window.Quest = { award: award };
+  render();
+
+  // Page visit quest
+  var name = (location.pathname.split("/").pop() || "index").replace(".html", "");
+  var map = { index: "home", about: "about", projects: "projects", "resume-game": "resume-game" };
+  setTimeout(function () { award(map[name] || "home"); }, 900);
+
+  // Scroll-to-bottom quest
+  window.addEventListener("scroll", function () {
+    var h = document.documentElement;
+    if (h.scrollHeight > innerHeight + 120 && scrollY + innerHeight >= h.scrollHeight - 40) award("bottom");
+  }, { passive: true });
+
+  // Hidden secret: poke the profile photo five times
+  var photo = document.querySelector(".hero img"), pokes = 0;
+  if (photo) photo.addEventListener("click", function () {
+    pokes++;
+    if (pokes === 5) {
+      photo.classList.add("spin");
+      setTimeout(function () { photo.classList.remove("spin"); }, 1000);
+      award("secret");
+    }
+  });
 })();
