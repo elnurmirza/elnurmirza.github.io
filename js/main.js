@@ -167,12 +167,59 @@
 (function () {
   document.querySelectorAll(".yt").forEach(function (btn) {
     btn.addEventListener("click", function () {
+      if (location.protocol === "file:") { window.open(btn.dataset.url || "https://www.youtube.com/watch?v=" + btn.dataset.id, "_blank", "noopener"); return; }
       var f = document.createElement("iframe");
       f.src = "https://www.youtube.com/embed/" + btn.dataset.id + "?autoplay=1&rel=0";
       f.title = "Project video";
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
       btn.replaceWith(f);
     });
   });
+})();
+
+// Logic gate game: flip the switches to meet each goal.
+(function () {
+  var root = document.getElementById("gate-game");
+  if (!root) return;
+  var st = { a: 0, b: 0 }, level = 0, locked = false;
+  var goals = [
+    { t: "Level 1/4: light up the AND gate.", ok: function (o) { return o.and; } },
+    { t: "Level 2/4: light up OR while AND stays off.", ok: function (o) { return o.or && !o.and; } },
+    { t: "Level 3/4: light up NOT and OR, keep AND off.", ok: function (o) { return o.not && o.or && !o.and; } },
+    { t: "Level 4/4: only the NOT gate may light up.", ok: function (o) { return o.not && !o.or && !o.and; } }
+  ];
+  var goal = document.getElementById("goal");
+  function out() { return { and: st.a & st.b, or: st.a | st.b, not: st.a ? 0 : 1 }; }
+  function render() {
+    var o = out();
+    root.querySelectorAll(".sw").forEach(function (b) {
+      var v = st[b.dataset.in];
+      b.setAttribute("aria-pressed", v ? "true" : "false");
+      b.textContent = b.dataset.in.toUpperCase() + " = " + v;
+    });
+    root.querySelectorAll(".gate").forEach(function (g) {
+      var v = o[g.dataset.gate];
+      g.classList.toggle("on", !!v);
+      g.querySelector(".gval").textContent = v;
+    });
+    if (level < goals.length && !locked && goals[level].ok(o)) {
+      locked = true; root.classList.add("won");
+      goal.textContent = "Level " + (level + 1) + " cleared!";
+      setTimeout(function () {
+        level++; locked = false; root.classList.remove("won"); next();
+      }, 1100);
+    }
+  }
+  function next() {
+    if (level < goals.length) goal.textContent = goals[level].t;
+    else goal.innerHTML = 'All levels cleared. Now imagine wiring this on a real breadboard. <a href="#" id="restart">Play again</a>';
+    var r = document.getElementById("restart");
+    if (r) r.addEventListener("click", function (e) { e.preventDefault(); level = 0; st.a = 0; st.b = 0; next(); render(); });
+  }
+  root.querySelectorAll(".sw").forEach(function (b) {
+    b.addEventListener("click", function () { st[b.dataset.in] ^= 1; render(); });
+  });
+  next(); render();
 })();

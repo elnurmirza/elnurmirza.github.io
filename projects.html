@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects | Elnur Mirzali</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Personal portfolio of Elnur Mirzali, student at ADA University.">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,12 +31,23 @@
 </section>
 <section>
 <div class="projects">
-<article class="project">
-<div class="media"><button class="yt" type="button" data-id="r0577YHc6mA" aria-label="Play the Project 1 video"><img src="https://img.youtube.com/vi/r0577YHc6mA/hqdefault.jpg" alt="Preview of the Project 1 video" loading="lazy"><span class="play" aria-hidden="true"></span></button></div>
-<div class="info"><h3>Project 1: Team 19</h3>
+<article class="project featured">
+<div class="media"><button class="yt" type="button" data-id="r0577YHc6mA" data-url="https://youtu.be/r0577YHc6mA" aria-label="Play the Project 1 video"><img src="https://img.youtube.com/vi/r0577YHc6mA/hqdefault.jpg" alt="Preview of the Project 1 video" loading="lazy"><span class="play" aria-hidden="true"></span></button></div>
+<div class="info"><h3>Project 1: Logic Gates</h3>
+<ul class="chips"><li>Breadboard</li><li>AND &middot; OR &middot; NOT</li><li>10.5 / 10</li></ul>
 <p>Our "Team 19" project involved ensuring that logic gates functioned within actual hardware, and identifying the cause of any malfunctions. We assembled and troubleshot OR, NOT and AND gates on a breadboard, and earned 10.5 out of 10 points.</p>
 <p class="team">Teammates: Vagif Seyidzade, Fidan Allahverdiyeva and Vasif Bananyarski</p>
 <p class="team"><a href="https://youtu.be/r0577YHc6mA">Watch on YouTube</a></p></div>
+<div class="demo" id="gate-game">
+<p class="demo-title">Play with the gates</p>
+<p class="goal" id="goal" aria-live="polite"></p>
+<div class="demo-ctl"><button class="sw" type="button" data-in="a" aria-pressed="false">A = 0</button><button class="sw" type="button" data-in="b" aria-pressed="false">B = 0</button></div>
+<div class="gates">
+<div class="gate" data-gate="and"><span class="led"></span><b>A AND B</b><span class="gval">0</span></div>
+<div class="gate" data-gate="or"><span class="led"></span><b>A OR B</b><span class="gval">0</span></div>
+<div class="gate" data-gate="not"><span class="led"></span><b>NOT A</b><span class="gval">0</span></div>
+</div>
+</div>
 </article>
 <article class="project">
 <div class="media"><img src="assets/images/profile-placeholder.svg" alt="Screenshot of Project 2, Hour of Code"></div>
