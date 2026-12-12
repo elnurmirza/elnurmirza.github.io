@@ -201,3 +201,13 @@ nav a,.foot a{transition:background .2s,color .2s}
 .project.featured .media{aspect-ratio:auto;min-height:260px;position:relative;align-self:stretch}
 .project.featured .yt{position:absolute;inset:0;width:auto;height:auto}
 @media(max-width:760px){.project.featured .media{aspect-ratio:16/9;min-height:0}}
+
+/* Hour of Code maze */
+.project .maze{padding:0;display:grid;grid-template-columns:repeat(5,44px);gap:4px;margin:0 0 14px;width:max-content;max-width:100%}
+.project .cell{padding:0;width:44px;height:44px;border-radius:8px;background:var(--card);border:1px solid var(--line);position:relative}
+.project .cell.wall{background:var(--ink);border-color:var(--ink)}
+.cell.goal-cell::after{content:"\2605";position:absolute;inset:0;display:grid;place-items:center;color:#ffb703;font-size:1.5rem}
+.cell.bot::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+.sw.dir{min-width:56px;padding:10px 0;font-size:1.1rem}
+.sw.run{background:var(--ink);color:var(--paper)}
+.prog{margin:12px 0 0!important;font-size:.92rem;font-variant-numeric:tabular-nums}

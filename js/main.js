@@ -210,6 +210,74 @@
   next(); render();
 })();
 
+// Hour of Code puzzle: queue arrow commands, then run the program to reach the star.
+(function () {
+  var root = document.getElementById("maze-game");
+  if (!root) return;
+  var levels = [
+    ["S...G", ".....", ".....", ".....", "....."],
+    ["S.#..", "..#.G", "..#..", ".....", "....."],
+    ["S#...", ".#.#G", ".#.#.", ".#.#.", "...#."]
+  ];
+  var D = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };
+  var A = { U: "\u2191", D: "\u2193", L: "\u2190", R: "\u2192" };
+  var lv = 0, prog = [], pos = [0, 0], running = false;
+  var grid = root.querySelector(".maze"), goal = root.querySelector(".goal"), progEl = root.querySelector(".prog");
+
+  function start() { pos = [0, 0]; }
+  function draw() {
+    grid.innerHTML = "";
+    levels[lv].forEach(function (row, r) {
+      row.split("").forEach(function (ch, c) {
+        var d = document.createElement("div");
+        d.className = "cell" + (ch === "#" ? " wall" : "") + (ch === "G" ? " goal-cell" : "") + (r === pos[0] && c === pos[1] ? " bot" : "");
+        grid.appendChild(d);
+      });
+    });
+    progEl.textContent = "Program: " + (prog.length ? prog.map(function (k) { return A[k]; }).join(" ") : "(empty)");
+  }
+  function setLevel(i) {
+    lv = i; prog = []; start();
+    goal.textContent = "Level " + (i + 1) + "/3: build a program that moves the robot to the star.";
+    draw();
+  }
+  function finish() {
+    running = false;
+    if (levels[lv][pos[0]][pos[1]] !== "G") { goal.textContent = "Not there yet. Fix the program (or Clear) and run again."; return; }
+    goal.textContent = "Level " + (lv + 1) + " cleared!";
+    root.classList.add("won");
+    setTimeout(function () {
+      root.classList.remove("won");
+      if (lv < levels.length - 1) { setLevel(lv + 1); return; }
+      if (window.Quest) Quest.award("maze");
+      goal.innerHTML = 'All levels cleared. An algorithm is just a list of steps. <a href="#" id="maze-again">Play again</a>';
+      document.getElementById("maze-again").addEventListener("click", function (e) { e.preventDefault(); setLevel(0); });
+    }, 1100);
+  }
+  root.querySelectorAll("[data-dir]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (running || prog.length >= 30) return;
+      prog.push(b.dataset.dir); draw();
+    });
+  });
+  document.getElementById("maze-clear").addEventListener("click", function () {
+    if (running) return;
+    prog = []; start(); draw();
+  });
+  document.getElementById("maze-run").addEventListener("click", function () {
+    if (running || !prog.length) return;
+    running = true; start(); draw();
+    var i = 0, rows = levels[lv];
+    var t = setInterval(function () {
+      if (i >= prog.length) { clearInterval(t); finish(); return; }
+      var m = D[prog[i++]], nr = pos[0] + m[0], nc = pos[1] + m[1];
+      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5 && rows[nr][nc] !== "#") pos = [nr, nc];
+      draw();
+    }, 300);
+  });
+  setLevel(0);
+})();
+
 // Quest system: XP, levels and achievements saved in the browser.
 (function () {
   var KEY = "portfolio-quests", PER = 40;
@@ -223,6 +291,7 @@
     { id: "theme", t: "Switch the theme", xp: 10 },
     { id: "gate1", t: "Clear a level in the logic gate game", xp: 25 },
     { id: "gates", t: "Clear all 4 gate levels", xp: 50 },
+    { id: "maze", t: "Solve the Hour of Code puzzle", xp: 25 },
     { id: "secret", t: "Find the hidden secret", xp: 30, hint: "Hint: the photo on the Home page is shy." }
   ];
   var titles = ["Newcomer", "Explorer", "Coder", "Hacker", "Legend"];
