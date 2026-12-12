@@ -26,13 +26,43 @@
 <main><div class="wrap">
 <section>
 <h1>Resume Game</h1>
-<p class="lead">An interactive, game-style version of my resume. Under construction.</p>
+<p class="lead">Dribble from 2015 to today. Jump over the defenders, collect every milestone of my resume, then score the final goal and watch the celebration.</p>
 </section>
 <section>
-<div class="soon">
-<p class="soon-title">Level 1 is loading</p>
-<div class="bar" role="img" aria-label="Loading progress"><span></span></div>
-<p>The playable resume is coming soon. For now, you can read about me on the <a href="about.html">About</a> page or see my <a href="projects.html">Projects</a>.</p>
+<div class="arcade">
+<canvas id="pitch" width="720" height="300" tabindex="0" aria-label="Football runner game. Press space, the up arrow or tap the pitch to jump."></canvas>
+<div class="arcade-bar">
+<button class="sw run" type="button" id="rg-start">Start</button>
+<span class="hint">Space, Up arrow or tap = jump</span>
+<span class="count" id="rg-count">0 / 12 collected</span>
+</div>
+<p class="sr-only" id="rg-live" aria-live="polite"></p>
+</div>
+</section>
+<section>
+<h2>My resume</h2>
+<p class="lead" style="font-size:1rem">Everything the game collects, in plain text. Milestones light up as you pick them up.</p>
+<div class="resume-grid">
+<div class="rcard"><h3>Education</h3><ul>
+<li data-k="ada"><b>ADA University</b><span>Sep. 2026 &ndash; Present</span></li>
+<li data-k="pmi"><b>Physics, Mathematics and Informatics oriented High School</b><span>Sep. 2021 &ndash; June 2026</span></li>
+<li data-k="yt"><b>Young Talents High School</b><span>Sep. 2019 &ndash; June 2021</span></li>
+<li data-k="s314"><b>Secondary School No. 314</b><span>Sep. 2015 &ndash; June 2019</span></li>
+</ul></div>
+<div class="rcard"><h3>Honors &amp; awards</h3><ul>
+<li data-k="nat"><b>National Olympiad in Informatics</b><span>2024 &middot; Bronze medal</span></li>
+<li data-k="xv"><b>XV International Advanced Tournament in Informatics</b><span>2024 &middot; Participation</span></li>
+<li data-k="apio"><b>18th Asia-Pacific Informatics Olympiad</b><span>2024 &middot; Participation</span></li>
+<li data-k="fib"><b>Azerbaijan Championship of the Fibonacci International Robot Olympiad</b><span>2025 &middot; 2nd place</span></li>
+</ul></div>
+<div class="rcard"><h3>Camps</h3><ul>
+<li data-k="prn"><b>Princeton Math Program</b><span>2026 &middot; Princeton STEAM Initiative</span></li>
+<li data-k="dats"><b>Digital Azerbaijan Talent School</b><span>2024 &middot; Constructor University</span></li>
+<li data-k="code"><b>Code &amp; More</b><span>2023 &middot; Technest Azerbaijan</span></li>
+</ul></div>
+<div class="rcard"><h3>Extracurricular</h3><ul>
+<li data-k="mix"><b>Amateur Mix &amp; Master Engineer</b></li>
+</ul></div>
 </div>
 </section>
 </div></main>
