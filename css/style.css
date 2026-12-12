@@ -254,3 +254,32 @@ kbd{font:inherit;font-size:.72rem;opacity:.75;margin-left:6px;border:1px solid c
 .rcard li.got{animation:unlock .9s}
 @keyframes unlock{30%{transform:scale(1.03);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 28%,transparent)}}
 @media(prefers-reduced-motion:reduce){.rcard li.got{animation:none}}
+
+/* Mobile: compact header, scrollable nav, quest panel kept on screen, larger touch targets (phones only, desktop unchanged) */
+@media(max-width:640px){
+.wrap{padding:0 16px}
+main{padding:32px 0}
+h2{margin:36px 0 14px}
+main section+section{margin-top:48px}
+.band{margin:48px 0;padding:32px 0}
+body{background-attachment:scroll}
+header .wrap{gap:8px 10px;padding-top:10px;padding-bottom:10px}
+.tools{display:contents}
+.brand{order:0;margin-right:auto}
+.hudwrap{order:1;position:static}
+.theme{order:2;width:44px;height:44px}
+.hud{min-height:44px;justify-content:center}
+nav{order:3;width:100%}
+nav ul{flex-wrap:nowrap;overflow-x:auto;justify-content:space-between;gap:2px;border-radius:999px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav ul::-webkit-scrollbar{display:none}
+nav a{padding:10px 12px;font-size:.9rem;white-space:nowrap;border-radius:999px}
+.quests{position:absolute;left:16px;right:16px;top:calc(100% + 8px);width:auto;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto}
+.foot a{display:inline-block;padding:6px 0}
+.gh{padding:8px}
+.btn{padding:12px 22px}
+.sw{min-height:44px}
+.arcade-keys .sw{min-height:44px}
+.project .info{padding:20px}
+.project .demo{padding:18px 20px 22px}
+.rcard{padding:16px}
+}
