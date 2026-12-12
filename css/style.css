@@ -211,3 +211,10 @@ nav a,.foot a{transition:background .2s,color .2s}
 .sw.dir{min-width:56px;padding:10px 0;font-size:1.1rem}
 .sw.run{background:var(--ink);color:var(--paper)}
 .prog{margin:12px 0 0!important;font-size:.92rem;font-variant-numeric:tabular-nums}
+
+/* EV3 line follower game */
+.ev3{display:block;width:100%;max-width:520px;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:14px}
+.tune{align-items:center}
+.tune label{font-weight:600}
+.tune output{font-variant-numeric:tabular-nums;color:var(--accent)}
+.tune input[type=range]{accent-color:var(--accent);width:min(220px,100%)}

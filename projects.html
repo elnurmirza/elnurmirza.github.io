@@ -69,9 +69,23 @@
 <p class="prog"></p>
 </div>
 </article>
-<article class="project">
-<div class="media"><img src="assets/images/profile-placeholder.svg" alt="Photo of Project 3, Robotics"></div>
-<div class="info"><h3>Project 3: Robotics</h3><p>TODO: describe your robotics project.</p></div>
+<article class="project featured">
+<div class="media"><a class="yt" href="https://youtu.be/P60LoQL7lPM" target="_blank" rel="noopener" aria-label="Watch the Project 3 video on YouTube (opens in a new tab)"><img src="https://img.youtube.com/vi/P60LoQL7lPM/hqdefault.jpg" alt="Preview of the Project 3 video" loading="lazy"><span class="play" aria-hidden="true"></span></a></div>
+<div class="info"><h3>Project 3: Robotics</h3>
+<ul class="chips"><li>LEGO EV3</li><li>Mindstorms</li><li>Line following</li></ul>
+<p>For Team 19, the EV3/Mindstorms project required a multi-stage process of practical tuning and troubleshooting to get the robot fully operational. We began by testing a rectangular path, then moved on to a more complex route, while adjusting the robot’s line-following function to suit the actual surface.</p>
+<p class="team">Teammates: Vagif Seyidzade, Fidan Allahverdiyeva and Vasif Bananyarski</p></div>
+<div class="demo" id="ev3-game">
+<p class="demo-title">Tune the line follower</p>
+<p class="goal" aria-live="polite"></p>
+<canvas class="ev3" width="520" height="160" role="img" aria-label="A wavy track and the path the robot takes"></canvas>
+<div class="demo-ctl tune">
+<label for="gain">Turn strength: <output id="gain-out">0.15</output></label>
+<input id="gain" type="range" min="0.05" max="0.8" step="0.05" value="0.15">
+<button class="sw run" type="button" id="ev3-run">Run</button>
+</div>
+<p class="prog"></p>
+</div>
 </article>
 </div>
 </section>

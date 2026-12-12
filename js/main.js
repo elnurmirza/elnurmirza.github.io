@@ -278,6 +278,75 @@
   setLevel(0);
 })();
 
+// EV3 line follower: pick a turn strength so the robot stays on the track for a whole lap.
+(function () {
+  var root = document.getElementById("ev3-game");
+  if (!root) return;
+  var cv = root.querySelector("canvas"), ctx = cv.getContext("2d");
+  var goal = root.querySelector(".goal"), info = root.querySelector(".prog");
+  var slider = document.getElementById("gain"), out = document.getElementById("gain-out");
+  var levels = [
+    { amp: 22, wl: 200, t: "Level 1/2: a gentle wave. Tune the turn strength so the robot stays on the line." },
+    { amp: 40, wl: 140, t: "Level 2/2: tighter curves. Find a setting that follows them without wobbling." }
+  ];
+  var STEPS = 260, DX = 2, HALF = 12, DELAY = 3, NOISE = 7, MID = 80, lv = 0, busy = false;
+  function frac(v) { return v - Math.floor(v); }
+  function noise(n) { return frac(Math.sin(n * 12.9898) * 43758.5453) * 2 - 1; }
+  function line(x) { var L = levels[lv]; return L.amp * Math.sin(2 * Math.PI * x / L.wl); }
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function simulate(g) {
+    var y = [line(0), line(0), line(0), line(0)], worst = 0, lost = false;
+    for (var n = 1; n < STEPS; n++) {
+      var err = line(n * DX) - y[y.length - DELAY] + NOISE * noise(n);
+      var v = Math.max(-70, Math.min(70, y[y.length - 1] + g * err));
+      y.push(v);
+      worst = Math.max(worst, Math.abs(v - line((n + 1) * DX)));
+    }
+    return { y: y.slice(DELAY), worst: worst };
+  }
+  function draw(trace, upto) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = css("--line"); ctx.lineWidth = HALF * 2;
+    ctx.beginPath();
+    for (var n = 0; n < STEPS; n++) { var px = n * DX, py = MID + line(px); n ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.stroke();
+    if (!trace) return;
+    ctx.strokeStyle = css("--accent"); ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (var i = 0; i < upto; i++) { var qx = i * DX, qy = MID + trace[i]; i ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy); }
+    ctx.stroke();
+    ctx.fillStyle = css("--ink");
+    ctx.beginPath(); ctx.arc((upto - 1) * DX, MID + trace[upto - 1], 6, 0, 7); ctx.fill();
+  }
+  function setLevel(i) { lv = i; goal.textContent = levels[i].t; info.textContent = "Tip: too weak and it drifts off the curves, too strong and it jitters."; draw(); }
+  slider.addEventListener("input", function () { out.textContent = Number(slider.value).toFixed(2); });
+  document.getElementById("ev3-run").addEventListener("click", function () {
+    if (busy) return;
+    busy = true;
+    var g = Number(slider.value), r = simulate(g), k = 2;
+    var t = setInterval(function () {
+      k += 4; draw(r.y, Math.min(k, r.y.length));
+      if (k < r.y.length) return;
+      clearInterval(t); busy = false;
+      if (r.worst <= HALF) {
+        goal.textContent = "Lap complete: the robot stayed on the line!";
+        root.classList.add("won");
+        setTimeout(function () {
+          root.classList.remove("won");
+          if (lv < levels.length - 1) { setLevel(lv + 1); return; }
+          if (window.Quest) Quest.award("ev3");
+          goal.innerHTML = 'Both tracks done. Real tuning is the same loop: test, adjust, repeat. <a href="#" id="ev3-again">Play again</a>';
+          document.getElementById("ev3-again").addEventListener("click", function (e) { e.preventDefault(); setLevel(0); });
+        }, 1100);
+      } else {
+        goal.textContent = g < 0.25 ? "Lost the line: the turn is too weak to follow the curves." : "Lost the line: the turn is too strong, so the robot wobbles.";
+      }
+    }, 16);
+  });
+  setLevel(0);
+})();
+
 // Quest system: XP, levels and achievements saved in the browser.
 (function () {
   var KEY = "portfolio-quests", PER = 40;
@@ -292,6 +361,7 @@
     { id: "gate1", t: "Clear a level in the logic gate game", xp: 25 },
     { id: "gates", t: "Clear all 4 gate levels", xp: 50 },
     { id: "maze", t: "Solve the Hour of Code puzzle", xp: 25 },
+    { id: "ev3", t: "Tune the EV3 line follower", xp: 25 },
     { id: "secret", t: "Find the hidden secret", xp: 30, hint: "Hint: the photo on the Home page is shy." }
   ];
   var titles = ["Newcomer", "Explorer", "Coder", "Hacker", "Legend"];
