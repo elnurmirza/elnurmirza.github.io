@@ -13,7 +13,7 @@ A personal portfolio website where the portfolio is also a small game. You can r
 | **Home** | Short introduction and a profile photo (try poking it) |
 | **About** | Education, honors and awards, camps, extracurriculars, all on animated timelines |
 | **Projects** | Three team projects, each with a video preview and a playable mini-game |
-| **Resume Game** | My resume as a football runner: dribble from 2015 to today, collect every milestone, score the goal and watch the "Siuu" celebration |
+| **Resume Game** | My resume as a football game: beat defenders, pass to teammates, unlock milestones, score and watch the "Siuu" celebration |
 
 ## The game layer
 
@@ -22,7 +22,7 @@ Everything below runs in the browser, with no server and no libraries.
 - **Quests and XP.** The badge in the header shows your level. Click it to see the quest list: visit every page, scroll to the bottom, switch the theme, finish the mini-games, and find one hidden secret. Progress is saved in your browser (`localStorage`).
 - **Project 1, Logic Gates:** flip switches A and B and light up the AND, OR and NOT gates to clear four levels.
 - **Project 2, Hour of AI:** queue arrow commands to guide a robot through three mazes. It is a tiny "Hour of Code" lesson: an algorithm is a list of steps.
-- **Resume Game:** a side-scrolling football run. Jump over defenders, pick up 12 resume milestones (schools, olympiads, camps), then shoot at the final goal. The resume is also listed as plain text under the game, so nothing depends on playing.
+- **Resume Game:** a football game where my resume unlocks line by line. Beat each defender (Jump or Tackle), pass to teammates, and every move reveals the next milestone (schools, olympiads, camps) in the blurred resume list below the pitch. At the end, aim and shoot past the goalkeeper to score and trigger the "Siuu" celebration. Controls: `Space` jump, `T` tackle, `P` pass, `F` shoot, or the on-screen buttons. Sound effects are synthesized in the browser (Web Audio) and can be muted. A "Skip the game" link reveals the whole resume at once.
 - **Project 3, Robotics:** tune the turn strength of a line-following robot. Too weak and it leaves the curves, too strong and it wobbles, just like on the real EV3.
 
 ## Other features
@@ -40,7 +40,7 @@ Everything below runs in the browser, with no server and no libraries.
 ├── index.html            Home page
 ├── about.html            About page
 ├── projects.html         Projects page and the three mini-games
-├── resume-game.html      Resume Game (football runner, drawn on a canvas)
+├── resume-game.html      Resume Game (football game, drawn on a canvas)
 ├── css/
 │   └── style.css         All styles: theme variables, layout, animations
 ├── js/

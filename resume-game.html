@@ -26,22 +26,29 @@
 <main><div class="wrap">
 <section>
 <h1>Resume Game</h1>
-<p class="lead">Dribble from 2015 to today. Jump over the defenders, collect every milestone of my resume, then score the final goal and watch the celebration.</p>
+<p class="lead">Dribble from 2015 to today. Beat every defender, pass to your teammates and unlock one milestone of my resume at a time. Then score the final goal and watch the celebration.</p>
 </section>
 <section>
 <div class="arcade">
-<canvas id="pitch" width="720" height="300" tabindex="0" aria-label="Football runner game. Press space, the up arrow or tap the pitch to jump."></canvas>
+<canvas id="pitch" width="720" height="300" tabindex="0" aria-label="Football game. Space jumps, T tackles, P passes, F shoots. You can also use the buttons below."></canvas>
 <div class="arcade-bar">
 <button class="sw run" type="button" id="rg-start">Start</button>
-<span class="hint">Space, Up arrow or tap = jump</span>
-<span class="count" id="rg-count">0 / 12 collected</span>
+<span class="hint">Beat defenders, pass to teammates, then score.</span>
+<span class="count" id="rg-count">0 / 12 unlocked</span>
+</div>
+<div class="arcade-keys" role="group" aria-label="Game controls">
+<button class="sw" type="button" data-act="jump">Jump <kbd>Space</kbd></button>
+<button class="sw" type="button" data-act="tackle">Tackle <kbd>T</kbd></button>
+<button class="sw" type="button" data-act="pass">Pass <kbd>P</kbd></button>
+<button class="sw" type="button" data-act="shoot">Shoot <kbd>F</kbd></button>
+<button class="sw" type="button" id="rg-sound" aria-pressed="true">Sound: on</button>
 </div>
 <p class="sr-only" id="rg-live" aria-live="polite"></p>
 </div>
 </section>
 <section>
 <h2>My resume</h2>
-<p class="lead" style="font-size:1rem">Everything the game collects, in plain text. Milestones light up as you pick them up.</p>
+<p class="lead" style="font-size:1rem">Each line unlocks when you earn it in the game. <button class="linklike" type="button" id="rg-reveal">Skip the game and show everything</button></p>
 <div class="resume-grid">
 <div class="rcard"><h3>Education</h3><ul>
 <li data-k="ada"><b>ADA University</b><span>Sep. 2026 &ndash; Present</span></li>

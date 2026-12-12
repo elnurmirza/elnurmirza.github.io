@@ -245,3 +245,13 @@ nav a,.foot a{transition:background .2s,color .2s}
 .rcard li.got{opacity:1;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
 .rcard li.got::after{content:"\2713";position:absolute;right:14px;top:50%;translate:0 -50%;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-size:.8rem;font-weight:800}
 :root[data-theme="dark"] .rcard li.got::after{color:#0e1a2e}
+
+.arcade-keys{display:flex;gap:10px;flex-wrap:wrap;padding:0 16px 14px;background:var(--card)}
+.arcade-keys .sw{min-width:0;padding:8px 16px}
+kbd{font:inherit;font-size:.72rem;opacity:.75;margin-left:6px;border:1px solid currentColor;border-radius:6px;padding:0 5px}
+.linklike{font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.rcard li{transition:filter .6s,opacity .3s,border-color .3s,background .3s}
+.resume-grid.locked li:not(.got){filter:blur(7px);user-select:none;pointer-events:none}
+.rcard li.got{animation:unlock .9s}
+@keyframes unlock{30%{transform:scale(1.03);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 28%,transparent)}}
+@media(prefers-reduced-motion:reduce){.rcard li.got{animation:none}}
